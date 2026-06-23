@@ -15,11 +15,11 @@ function "hubspot_create_contact" {
         email: $input.email
       }
     }
-    var.update $properties { value = $properties|set_ifnotnull:"firstname":$input.firstname }
-    var.update $properties { value = $properties|set_ifnotnull:"lastname":$input.lastname }
-    var.update $properties { value = $properties|set_ifnotnull:"phone":$input.phone }
-    var.update $properties { value = $properties|set_ifnotnull:"company":$input.company }
-    var.update $properties { value = $properties|set_ifnotnull:"website":$input.website }
+    var.update $properties { value = $properties|set_ifnotempty:"firstname":$input.firstname }
+    var.update $properties { value = $properties|set_ifnotempty:"lastname":$input.lastname }
+    var.update $properties { value = $properties|set_ifnotempty:"phone":$input.phone }
+    var.update $properties { value = $properties|set_ifnotempty:"company":$input.company }
+    var.update $properties { value = $properties|set_ifnotempty:"website":$input.website }
 
     conditional {
       if ($input.custom_properties != null) {
@@ -44,7 +44,7 @@ function "hubspot_create_contact" {
 
     precondition ($api_result.response.status == 201) {
       error_type = "standard"
-      error = "HubSpot API error: " ~ $api_result.response.result
+      error = "HubSpot API error: " ~ ($api_result.response.result|json_encode)
     }
 
     var $result { value = $api_result.response.result }

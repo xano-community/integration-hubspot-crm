@@ -14,10 +14,10 @@ function "hubspot_create_deal" {
         dealname: $input.dealname
       }
     }
-    var.update $properties { value = $properties|set_ifnotnull:"pipeline":$input.pipeline }
-    var.update $properties { value = $properties|set_ifnotnull:"dealstage":$input.dealstage }
-    var.update $properties { value = $properties|set_ifnotnull:"amount":$input.amount }
-    var.update $properties { value = $properties|set_ifnotnull:"closedate":$input.closedate }
+    var.update $properties { value = $properties|set_ifnotempty:"pipeline":$input.pipeline }
+    var.update $properties { value = $properties|set_ifnotempty:"dealstage":$input.dealstage }
+    var.update $properties { value = $properties|set_ifnotempty:"amount":$input.amount }
+    var.update $properties { value = $properties|set_ifnotempty:"closedate":$input.closedate }
 
     conditional {
       if ($input.custom_properties != null) {
@@ -42,7 +42,7 @@ function "hubspot_create_deal" {
 
     precondition ($api_result.response.status == 201) {
       error_type = "standard"
-      error = "HubSpot API error: " ~ $api_result.response.result
+      error = "HubSpot API error: " ~ ($api_result.response.result|json_encode)
     }
 
     var $result { value = $api_result.response.result }
